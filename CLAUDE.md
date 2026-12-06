@@ -77,7 +77,7 @@ purpose and checks that the bats tests notice).
   `# ratchet:<owner>/<repo>@<tag>` comment, never to tags or branches.
 - Workflows use least-privilege `permissions` and set `timeout-minutes` on jobs. Do not use
   `concurrency`.
-- Only ship what the action needs at runtime: `action.yaml`, `LICENSE` and the files of
+- Only ship what the action needs at runtime: `action.yaml`, `LICENSE`, `SECURITY.md` and `CODEOWNERS` (kept so OpenSSF Scorecard finds them: it reads the GitHub tarball, which applies `export-ignore`) and the files of
   `scripts/` (the scripts it calls through `"$GITHUB_ACTION_PATH/scripts/"` and
   `scripts/requirements.txt`) are exported, and `.gitattributes` marks everything else
   `export-ignore`. When the action starts using a new file, un-ignore it there, add it to
