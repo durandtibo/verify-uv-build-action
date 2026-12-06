@@ -1,6 +1,7 @@
 # Workflow testing the action in a real workflow. One file tests both versions:
 #   - use-released: false (default, called by ci.yaml): the action from the current checkout
-#     (uses: ./), i.e. the version that is not released yet.
+#     (uses: ./), i.e. the version that is not released yet (the same as the last release
+#     right after a release).
 #   - use-released: true (called by nightly.yaml): the latest released action, to catch
 #     regressions in what consumers pick up. Update the pinned release below when a new
 #     version is released (bot-pin-action.yaml does it).
@@ -8,12 +9,10 @@
 # tests/check_action_case.sh, so the two runs cannot drift apart. A step that was skipped has no
 # outputs: the verify steps read `steps.local.outputs.x || steps.released.outputs.x`.
 #
-# The pinned release (v0.0.7) is older than the current code: it has the input `package-extra`
-# (the current name is `package-extras`), no input `project-path`, `check-types`,
-# `twine-version` or `pyright-version`, no outputs, and `dist-type` defaults to `wheel`. The
-# released steps use what it has, the jobs that test a newer feature only run on the local
-# action, and the outputs are asserted only on the local action. Remove these differences when
-# a release catches up.
+# The pinned release (v0.1.0) has every input and output of the current code, so the released
+# steps use the same inputs as the local ones. A job or a row that tests a feature the last
+# release does not have runs on the local action only (`if: ${{ !inputs.use-released }}`, no
+# "released": true). The pinned release is bumped on each release (see CLAUDE.md).
 #
 # The jobs use the real uv and the real PyPI, never a fake. The wiring of an input is proven by
 # a row with an invalid value: it can only fail if the input reached the script. The logic of
@@ -136,7 +135,7 @@ jobs:
       - name: Verify Build (released)
         id: released
         if: ${{ inputs.use-released }}
-        uses: durandtibo/verify-uv-build-action@88da014d506b5f0b4f657d4ba8920061ab785620 # ratchet:durandtibo/verify-uv-build-action@v0.0.7
+        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
         with:
           package-name: myproject
           python-version: ${{ matrix.python-version }}
@@ -145,11 +144,11 @@ jobs:
         env:
           EXPECT: success
           OUTCOME: success
-          EXPECT_OUTPUTS: ${{ !inputs.use-released }}
-          WHEEL_PATH: ${{ steps.local.outputs.wheel-path }}
-          SDIST_PATH: ${{ steps.local.outputs.sdist-path }}
-          DIST_DIR: ${{ steps.local.outputs.dist-dir }}
-          VERSION: ${{ steps.local.outputs.version }}
+          EXPECT_OUTPUTS: true
+          WHEEL_PATH: ${{ steps.local.outputs.wheel-path || steps.released.outputs.wheel-path }}
+          SDIST_PATH: ${{ steps.local.outputs.sdist-path || steps.released.outputs.sdist-path }}
+          DIST_DIR: ${{ steps.local.outputs.dist-dir || steps.released.outputs.dist-dir }}
+          VERSION: ${{ steps.local.outputs.version || steps.released.outputs.version }}
         run: tests/check_action_case.sh
         shell: bash
 
@@ -184,21 +183,21 @@ jobs:
       - name: Verify Build (released)
         id: released
         if: ${{ inputs.use-released }}
-        uses: durandtibo/verify-uv-build-action@88da014d506b5f0b4f657d4ba8920061ab785620 # ratchet:durandtibo/verify-uv-build-action@v0.0.7
+        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
         with:
           package-name: myproject
-          package-extra: all
+          package-extras: all
           package-dependencies: coola
 
       - name: Check the outputs
         env:
           EXPECT: success
           OUTCOME: success
-          EXPECT_OUTPUTS: ${{ !inputs.use-released }}
-          WHEEL_PATH: ${{ steps.local.outputs.wheel-path }}
-          SDIST_PATH: ${{ steps.local.outputs.sdist-path }}
-          DIST_DIR: ${{ steps.local.outputs.dist-dir }}
-          VERSION: ${{ steps.local.outputs.version }}
+          EXPECT_OUTPUTS: true
+          WHEEL_PATH: ${{ steps.local.outputs.wheel-path || steps.released.outputs.wheel-path }}
+          SDIST_PATH: ${{ steps.local.outputs.sdist-path || steps.released.outputs.sdist-path }}
+          DIST_DIR: ${{ steps.local.outputs.dist-dir || steps.released.outputs.dist-dir }}
+          VERSION: ${{ steps.local.outputs.version || steps.released.outputs.version }}
         run: tests/check_action_case.sh
         shell: bash
 
@@ -231,21 +230,21 @@ jobs:
       - name: Verify Build (released)
         id: released
         if: ${{ inputs.use-released }}
-        uses: durandtibo/verify-uv-build-action@88da014d506b5f0b4f657d4ba8920061ab785620 # ratchet:durandtibo/verify-uv-build-action@v0.0.7
+        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
         with:
           package-name: myproject
-          package-extra: ${{ matrix.package-extras }}
+          package-extras: ${{ matrix.package-extras }}
           package-dependencies: coola
 
       - name: Check the outputs
         env:
           EXPECT: success
           OUTCOME: success
-          EXPECT_OUTPUTS: ${{ !inputs.use-released }}
-          WHEEL_PATH: ${{ steps.local.outputs.wheel-path }}
-          SDIST_PATH: ${{ steps.local.outputs.sdist-path }}
-          DIST_DIR: ${{ steps.local.outputs.dist-dir }}
-          VERSION: ${{ steps.local.outputs.version }}
+          EXPECT_OUTPUTS: true
+          WHEEL_PATH: ${{ steps.local.outputs.wheel-path || steps.released.outputs.wheel-path }}
+          SDIST_PATH: ${{ steps.local.outputs.sdist-path || steps.released.outputs.sdist-path }}
+          DIST_DIR: ${{ steps.local.outputs.dist-dir || steps.released.outputs.dist-dir }}
+          VERSION: ${{ steps.local.outputs.version || steps.released.outputs.version }}
         run: tests/check_action_case.sh
         shell: bash
 
@@ -283,7 +282,7 @@ jobs:
 
       - name: Positive run before a failure case (released)
         if: ${{ inputs.use-released && matrix.case.expect == 'failure' }}
-        uses: durandtibo/verify-uv-build-action@88da014d506b5f0b4f657d4ba8920061ab785620 # ratchet:durandtibo/verify-uv-build-action@v0.0.7
+        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
         with:
           package-name: myproject
 
@@ -311,42 +310,43 @@ jobs:
           twine-version: ${{ matrix.case['twine-version'] }}
           pyright-version: ${{ matrix.case['pyright-version'] }}
 
-      # The released action has no check-types, project-path, twine-version and pyright-version
       - name: Run the case (released)
         id: released
         if: ${{ inputs.use-released }}
         continue-on-error: true
-        uses: durandtibo/verify-uv-build-action@88da014d506b5f0b4f657d4ba8920061ab785620 # ratchet:durandtibo/verify-uv-build-action@v0.0.7
+        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
         with:
           package-name: ${{ matrix.case['package-name'] || 'myproject' }}
           module-name: ${{ matrix.case['module-name'] }}
-          package-extra: ${{ matrix.case['package-extras'] }}
+          package-extras: ${{ matrix.case['package-extras'] }}
           package-dependencies: ${{ matrix.case['package-dependencies'] }}
-          dist-type: ${{ matrix.case['dist-type'] || 'wheel' }}
+          dist-type: ${{ matrix.case['dist-type'] || 'both' }}
           python-version: ${{ matrix.case['python-version'] }}
+          check-types: ${{ matrix.case['check-types'] || 'true' }}
+          project-path: ${{ matrix.case['project-path'] || '.' }}
+          twine-version: ${{ matrix.case['twine-version'] }}
+          pyright-version: ${{ matrix.case['pyright-version'] }}
 
       - name: Check the case
         env:
           EXPECT: ${{ matrix.case.expect }}
           OUTCOME: ${{ inputs.use-released && steps.released.outcome || steps.local.outcome }}
-          EXPECT_OUTPUTS: ${{ !inputs.use-released }}
-          WHEEL_PATH: ${{ steps.local.outputs.wheel-path }}
-          SDIST_PATH: ${{ steps.local.outputs.sdist-path }}
-          DIST_DIR: ${{ steps.local.outputs.dist-dir }}
-          VERSION: ${{ steps.local.outputs.version }}
+          EXPECT_OUTPUTS: true
+          WHEEL_PATH: ${{ steps.local.outputs.wheel-path || steps.released.outputs.wheel-path }}
+          SDIST_PATH: ${{ steps.local.outputs.sdist-path || steps.released.outputs.sdist-path }}
+          DIST_DIR: ${{ steps.local.outputs.dist-dir || steps.released.outputs.dist-dir }}
+          VERSION: ${{ steps.local.outputs.version || steps.released.outputs.version }}
         run: tests/check_action_case.sh
         shell: bash
 
   #####################################
-  #   Tests of the unreleased features  #
+  #  Tests run on both versions of the action  #
   #####################################
 
-  # Edge case on one runner: the tool version inputs are wired to uvx. The released action does
-  # not have these inputs yet. twine must be 7.0.0 or newer: older versions reject the metadata
+  # Edge case on one runner: the tool version inputs are wired to uvx. twine must be 7.0.0 or newer: older versions reject the metadata
   # version 2.5 that uv writes. The wiring of twine-version is also proven by the unknown version
   # case of tests/cases.json.
   test-tool-versions:
-    if: ${{ !inputs.use-released }}
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -355,17 +355,25 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7
 
-      - name: Verify Build
+      - name: Verify Build (local)
+        if: ${{ !inputs.use-released }}
         uses: ./
         with:
           package-name: myproject
           twine-version: 7.0.0
           pyright-version: 1.1.413
 
+      - name: Verify Build (released)
+        if: ${{ inputs.use-released }}
+        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
+        with:
+          package-name: myproject
+          twine-version: 7.0.0
+          pyright-version: 1.1.413
+
   # Regression G1: a second invocation in the same job must not delete the files of the first
-  # one. The released action has no outputs yet.
+  # one.
   test-two-invocations:
-    if: ${{ !inputs.use-released }}
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -374,26 +382,44 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7
 
-      - name: First run
+      - name: First run (local)
         id: first
+        if: ${{ !inputs.use-released }}
         uses: ./
         with:
           package-name: myproject
           dist-type: wheel
 
-      - name: Second run
+      - name: First run (released)
+        id: first_released
+        if: ${{ inputs.use-released }}
+        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
+        with:
+          package-name: myproject
+          dist-type: wheel
+
+      - name: Second run (local)
         id: second
+        if: ${{ !inputs.use-released }}
         uses: ./
+        with:
+          package-name: myproject
+          dist-type: sdist
+
+      - name: Second run (released)
+        id: second_released
+        if: ${{ inputs.use-released }}
+        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
         with:
           package-name: myproject
           dist-type: sdist
 
       - name: Check that the outputs of both runs still exist
         env:
-          FIRST_WHEEL: ${{ steps.first.outputs.wheel-path }}
-          FIRST_SDIST: ${{ steps.first.outputs.sdist-path }}
-          SECOND_WHEEL: ${{ steps.second.outputs.wheel-path }}
-          SECOND_SDIST: ${{ steps.second.outputs.sdist-path }}
+          FIRST_WHEEL: ${{ steps.first.outputs.wheel-path || steps.first_released.outputs.wheel-path }}
+          FIRST_SDIST: ${{ steps.first.outputs.sdist-path || steps.first_released.outputs.sdist-path }}
+          SECOND_WHEEL: ${{ steps.second.outputs.wheel-path || steps.second_released.outputs.wheel-path }}
+          SECOND_SDIST: ${{ steps.second.outputs.sdist-path || steps.second_released.outputs.sdist-path }}
         run: |
           set -euo pipefail
           for f in "$FIRST_WHEEL" "$FIRST_SDIST" "$SECOND_WHEEL" "$SECOND_SDIST"; do
