@@ -15,7 +15,7 @@ make_repo() {
 	git init -q
 	git config user.email t@example.com
 	git config user.name t
-	touch LICENSE CODEOWNERS SECURITY.md action.yaml scripts/check_dist.sh scripts/check_install.sh \
+	touch LICENSE CODEOWNERS README.md SECURITY.md action.yaml scripts/check_dist.sh scripts/check_install.sh \
 		scripts/check_types.sh scripts/lib.sh scripts/requirements.txt scripts/verify.sh
 	printf '%s' "$1" >.gitattributes
 	git add -A
