@@ -22,7 +22,9 @@
 
 set -euo pipefail
 
-EXPECTED="LICENSE
+EXPECTED="CODEOWNERS
+LICENSE
+SECURITY.md
 action.yaml
 scripts/
 scripts/check_dist.sh
