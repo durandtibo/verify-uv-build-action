@@ -3,7 +3,7 @@
 Status: proposal. Nothing in this document is implemented yet. It replaces the previous review
 (G1 to G11), whose findings are all implemented on `main`.
 Basis: `action.yaml`, `scripts/*.sh`, `tests/`, `README.md`, `CLAUDE.md` and `.github/workflows/*`
-at `c622733` (`main`, `v0.1.0` not tagged yet).
+at `c622733` (`main`, before the release of `v0.1.0`).
 Scope: breaking changes are accepted; the future state matters more than the current one. Windows
 stays out of scope.
 
