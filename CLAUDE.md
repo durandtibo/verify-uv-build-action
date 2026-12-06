@@ -55,6 +55,8 @@ purpose and checks that the bats tests notice).
   `docs:` or `feat:` (the type prefix is only for branch names). The squash-merge appends the PR
   number, so do not add one.
 - PR descriptions cover what changed, what was deliberately left alone, and any behaviour change.
+  Follow `.github/PULL_REQUEST_TEMPLATE.md`: remove its instruction line, fill in the summary and
+  tick the checklist only for what was done.
 - Do not escape special characters such as the backtick (`` ` ``) in PR titles and descriptions
   (no `\``): the escape characters are not rendered well. Write them as plain Markdown.
 - On conflicts with `main`, merge `origin/main` into the branch; do not rebase and force-push.
@@ -116,8 +118,10 @@ Files are prefixed by role:
     matrix: `test` (the default usage) crosses the Python versions too, `test-main-usage` (the
     README matrix example) does not. The edge cases run on one runner: every package extra, and the
     failure and edge cases of `tests/cases.json` (one row per case: inputs, optional `setup`
-    snippet, expected outcome). Add a case as a new row. The `test-latest-tools` job (latest twine and
-    pyright) only runs on the schedule of `ci.yaml`.
+    snippet, expected outcome). Add a case as a new row. `test-tool-versions` (the `twine-version`
+    and `pyright-version` inputs) and `test-two-invocations` (a second call in the same job must
+    not delete the files of the first) are edge cases that need their own job. The
+    `test-latest-tools` job (latest twine and pyright) only runs on the schedule of `ci.yaml`.
 - `nightly.yaml`: nightly entry point (schedule and manual runs) that calls `ci-action.yaml` with
   `use-released: true`, which runs the latest released action (pinned SHA) with the rows flagged
   `"released": true` in `tests/cases.json`. On a release, bump the pinned SHA (every
@@ -148,6 +152,8 @@ Conventions:
 ## Tests
 
 - Each script in `scripts/` has its own `tests/bats/test_<script_name>.bats` file.
+- The maintainer helpers of `tests/` are tested too (`test_check_action_case.bats`,
+  `test_check_export.bats`), and `test_readme.bats` checks the README against `action.yaml`.
 - End an assertion that is not the last command of a test (`[[ ... ]]` or `! cmd`) with
   `|| false`: on bash 3.2 (macOS) a failing one does not fail the test otherwise. `make lint-bats`
   checks it.
