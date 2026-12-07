@@ -11,7 +11,7 @@ mutation-check: ## Check that the bats tests detect deliberate breakages of the 
 	./tests/mutation_check.sh
 
 .PHONY: check-export
-check-export: ## Check that the exported files are the files the action needs
+check-export: ## Check that the archive has the files the action needs and ignores the big directories
 	./tests/check_export.sh
 
 .PHONY: test-shell

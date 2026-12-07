@@ -26,7 +26,7 @@ properties T1 to T16); neither is part of the action.
 
 `tests/` also holds the maintainer helpers of the CI, not part of the action: `cases.json` (the
 action cases), `check_action_case.sh` (the assertions of `ci-action.yaml`), `check_export.sh` (the
-exported set, see `.gitattributes`), `check_bats_assertions.sh` (the bats assertions that pass
+exported archive, see `.gitattributes`), `check_bats_assertions.sh` (the bats assertions that pass
 vacuously on bash 3.2) and `mutation_check.sh` with its list `mutants.txt` (breaks the scripts on
 purpose and checks that the bats tests notice).
 
@@ -77,16 +77,14 @@ purpose and checks that the bats tests notice).
   `# ratchet:<owner>/<repo>@<tag>` comment, never to tags or branches.
 - Workflows use least-privilege `permissions` and set `timeout-minutes` on jobs. Do not use
   `concurrency`.
-- Only ship what the action needs at runtime: `action.yaml`, `LICENSE`, `SECURITY.md` and
-  `CODEOWNERS` (kept so OpenSSF Scorecard finds them: it reads the GitHub tarball, which applies
-  `export-ignore`) and the files of `scripts/` (the scripts it calls through
-  `"$GITHUB_ACTION_PATH/scripts/"` and `scripts/requirements.txt`) are exported, and
-  `.gitattributes` marks everything else `export-ignore`. When the action starts using a new file,
-  un-ignore it there, add it to `EXPECTED` in `tests/check_export.sh` and say so in the PR. Never
-  make the action read tests,
-  `src/`, `review/` or other repo files that are not exported. Check the exported set with
-  `make check-export` (it runs on the committed `HEAD`) or
-  `git archive --worktree-attributes HEAD | tar t`.
+- Ship everything by default and ignore only the big directories that the action does not use at
+  runtime (`.gitattributes`: `.idea/`, `.make/`, `review/` and `tests/`). The archive is also what
+  tools such as OpenSSF Scorecard read (the GitHub tarball applies `export-ignore`), so `README.md`,
+  `SECURITY.md`, `CODEOWNERS` and `.github/` must stay in it. Do not ignore a small file to save
+  space. When the action starts using a file of an ignored directory, move it or stop ignoring the
+  directory, add it to `REQUIRED` in `tests/check_export.sh` and say so in the PR. Never make the
+  action read the ignored directories. Check the archive with `make check-export` (it runs on the
+  committed `HEAD`) or `git archive --worktree-attributes HEAD | tar t`.
 
 ## Shell script rules (`scripts/*.sh`)
 
@@ -113,7 +111,7 @@ Files are prefixed by role:
   - `ci-shell-bash32.yaml`: bats tests on macOS with the system bash 3.2.
   - `ci-mutation-check.yaml`: breaks the scripts of `scripts/` on purpose (`tests/mutants.txt`) and
     fails if the bats tests do not notice (`make mutation-check`, `tests/mutation_check.sh`).
-  - `ci-export.yaml`: checks the exported set (`make check-export`, `tests/check_export.sh`).
+  - `ci-export.yaml`: checks the archive (`make check-export`, `tests/check_export.sh`).
   - `ci-action.yaml`: one file that tests both versions of the action, selected by the boolean
     input `use-released` (default `false`). `ci.yaml` calls it with `false`: the action from this
     checkout (`uses: ./`), i.e. the version not released yet. General behaviour runs on the OS
@@ -224,9 +222,9 @@ Rules:
   runner before it, so it cannot pass for the wrong reason.
 - Tests have no side effects outside the runner: throwaway files and copies of the fixture. If
   something cannot be tested in CI, write down which check covers it.
-- Check what is shipped: the exported set (`make check-export`) must contain every file the action
-  needs, because `uses: ./` runs the whole checkout and hides a missing or misplaced file. The
-  released run (level 3) is the second check that the shipped files are enough.
+- Check what is shipped: the archive (`make check-export`) must contain every file the action needs
+  and stay small, because `uses: ./` runs the whole checkout and hides a missing or misplaced file.
+  The released run (level 3) is the second check that the shipped files are enough.
 - Set `timeout-minutes`, `fail-fast: false` and `max-parallel` on matrix jobs. Put assertions
   shared by the local and released runs in one script, not in two workflows.
 - Keep the README inputs and outputs in step with `action.yaml` (`tests/bats/test_readme.bats`).

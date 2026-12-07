@@ -1,6 +1,7 @@
 #!/usr/bin/env bats
 
-# Tests of tests/check_export.sh, which compares `git archive` with the files the action needs.
+# Tests of tests/check_export.sh: the archive has the required files, none of the ignored directories and a
+# small size.
 
 setup() {
 	REPO_ROOT="$(cd "${BATS_TEST_DIRNAME}/../.." && pwd)"
@@ -8,16 +9,23 @@ setup() {
 	TMP_REPO="${BATS_TEST_TMPDIR}/repo"
 }
 
-# Create a throwaway git repository with the expected files and the given .gitattributes content.
+# Create a throwaway git repository with the required files, the given extra files (paths) and the
+# given .gitattributes content.
 make_repo() {
+	local attributes="$1"
+	shift
 	mkdir -p "${TMP_REPO}/scripts"
 	cd "${TMP_REPO}"
 	git init -q
 	git config user.email t@example.com
 	git config user.name t
-	touch LICENSE CODEOWNERS SECURITY.md action.yaml scripts/check_dist.sh scripts/check_install.sh \
+	touch LICENSE CODEOWNERS README.md SECURITY.md action.yaml scripts/check_dist.sh scripts/check_install.sh \
 		scripts/check_types.sh scripts/lib.sh scripts/requirements.txt scripts/verify.sh
-	printf '%s' "$1" >.gitattributes
+	for f in "$@"; do
+		mkdir -p "$(dirname "$f")"
+		touch "$f"
+	done
+	printf '%s' "$attributes" >.gitattributes
 	git add -A
 	git commit -q -m init
 }
@@ -29,23 +37,39 @@ make_repo() {
 	[[ "$output" == *"scripts/verify.sh"* ]] || false
 }
 
-@test "passes when only the needed files are exported" {
-	make_repo $'/.gitattributes export-ignore\n'
+@test "passes when the ignored directories are not exported" {
+	make_repo $'/tests/ export-ignore\n' tests/file
 	run "${SCRIPT}"
 	[ "$status" -eq 0 ]
 }
 
-@test "fails when a needed file is not exported" {
-	make_repo $'/scripts/lib.sh export-ignore\n'
+@test "passes when a small extra file is exported" {
+	make_repo '' CONTRIBUTING.md
+	run "${SCRIPT}"
+	[ "$status" -eq 0 ]
+}
+
+@test "fails when a required file is not exported" {
+	make_repo $'/README.md export-ignore\n'
 	run "${SCRIPT}"
 	[ "$status" -eq 1 ]
 	[[ "$output" == *"❌"* ]] || false
-	[[ "$output" == *"scripts/lib.sh"* ]] || false
+	[[ "$output" == *"README.md"* ]] || false
 }
 
-@test "fails when an unneeded file is exported" {
-	make_repo ''
+@test "fails when an ignored directory is exported" {
+	make_repo '' tests/file
 	run "${SCRIPT}"
 	[ "$status" -eq 1 ]
-	[[ "$output" == *".gitattributes"* ]] || false
+	[[ "$output" == *"tests/"* ]] || false
+}
+
+@test "fails when the archive is too big" {
+	make_repo ''
+	head -c 400000 /dev/zero >big.bin
+	git add big.bin
+	git commit -q -m big
+	run "${SCRIPT}"
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"bytes"* ]] || false
 }
