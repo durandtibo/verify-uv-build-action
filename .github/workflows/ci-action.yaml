@@ -135,7 +135,7 @@ jobs:
       - name: Verify Build (released)
         id: released
         if: ${{ inputs.use-released }}
-        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
+        uses: durandtibo/verify-uv-build-action@1382439a503a75556110121e27bbbff503e5c734 # ratchet:durandtibo/verify-uv-build-action@v0.1.1
         with:
           package-name: myproject
           python-version: ${{ matrix.python-version }}
@@ -183,7 +183,7 @@ jobs:
       - name: Verify Build (released)
         id: released
         if: ${{ inputs.use-released }}
-        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
+        uses: durandtibo/verify-uv-build-action@1382439a503a75556110121e27bbbff503e5c734 # ratchet:durandtibo/verify-uv-build-action@v0.1.1
         with:
           package-name: myproject
           package-extras: all
@@ -230,7 +230,7 @@ jobs:
       - name: Verify Build (released)
         id: released
         if: ${{ inputs.use-released }}
-        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
+        uses: durandtibo/verify-uv-build-action@1382439a503a75556110121e27bbbff503e5c734 # ratchet:durandtibo/verify-uv-build-action@v0.1.1
         with:
           package-name: myproject
           package-extras: ${{ matrix.package-extras }}
@@ -282,7 +282,7 @@ jobs:
 
       - name: Positive run before a failure case (released)
         if: ${{ inputs.use-released && matrix.case.expect == 'failure' }}
-        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
+        uses: durandtibo/verify-uv-build-action@1382439a503a75556110121e27bbbff503e5c734 # ratchet:durandtibo/verify-uv-build-action@v0.1.1
         with:
           package-name: myproject
 
@@ -314,7 +314,7 @@ jobs:
         id: released
         if: ${{ inputs.use-released }}
         continue-on-error: true
-        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
+        uses: durandtibo/verify-uv-build-action@1382439a503a75556110121e27bbbff503e5c734 # ratchet:durandtibo/verify-uv-build-action@v0.1.1
         with:
           package-name: ${{ matrix.case['package-name'] || 'myproject' }}
           module-name: ${{ matrix.case['module-name'] }}
@@ -365,7 +365,7 @@ jobs:
 
       - name: Verify Build (released)
         if: ${{ inputs.use-released }}
-        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
+        uses: durandtibo/verify-uv-build-action@1382439a503a75556110121e27bbbff503e5c734 # ratchet:durandtibo/verify-uv-build-action@v0.1.1
         with:
           package-name: myproject
           twine-version: 7.0.0
@@ -393,7 +393,7 @@ jobs:
       - name: First run (released)
         id: first_released
         if: ${{ inputs.use-released }}
-        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
+        uses: durandtibo/verify-uv-build-action@1382439a503a75556110121e27bbbff503e5c734 # ratchet:durandtibo/verify-uv-build-action@v0.1.1
         with:
           package-name: myproject
           dist-type: wheel
@@ -409,7 +409,7 @@ jobs:
       - name: Second run (released)
         id: second_released
         if: ${{ inputs.use-released }}
-        uses: durandtibo/verify-uv-build-action@4c445c41820e38746caafdb34495b68cffac0833 # ratchet:durandtibo/verify-uv-build-action@v0.1.0
+        uses: durandtibo/verify-uv-build-action@1382439a503a75556110121e27bbbff503e5c734 # ratchet:durandtibo/verify-uv-build-action@v0.1.1
         with:
           package-name: myproject
           dist-type: sdist
