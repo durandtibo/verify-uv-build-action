@@ -135,6 +135,8 @@ Files are prefixed by role:
   Python/OS matrix and the package extras once; callers pass them down through inputs.
 - `bot-*.yaml`: scheduled automation that opens PRs or acts on runs (format files, pin actions,
   sync the shared `.make` subtree, cancel stale queued runs).
+- `release-sign-assets.yaml`: on a published release (or manually for a tag), attaches a signed
+  source archive (Sigstore bundle) to the release so the Scorecard Signed-Releases check has assets.
 - `security-*.yaml`: dependency review and OSSF Scorecard.
 
 `.github/dependabot.yml` bumps the pinned actions and `scripts/requirements.txt`.
