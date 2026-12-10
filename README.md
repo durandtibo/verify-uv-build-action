@@ -74,7 +74,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # only needed when the version comes from VCS tags
-      - uses: durandtibo/verify-uv-build-action@v0.1.0
+      - uses: durandtibo/verify-uv-build-action@v0.1.2
 ```
 
 Projects that derive the version from VCS tags (`hatch-vcs`, `setuptools-scm`) need
@@ -83,7 +83,7 @@ Projects that derive the version from VCS tags (`hatch-vcs`, `setuptools-scm`) n
 
 Releases are immutable exact version tags. There are no floating tags such as `v0` or `latest`.
 For a stronger guarantee, pin the commit SHA of the release:
-`durandtibo/verify-uv-build-action@<sha> # v0.1.0`.
+`durandtibo/verify-uv-build-action@<sha> # v0.1.2`.
 
 A workflow attaches a source archive and its Sigstore bundle (`.sigstore.json`) to each new
 release. Check a downloaded archive with
@@ -101,7 +101,7 @@ jobs:
         python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v7
-      - uses: durandtibo/verify-uv-build-action@v0.1.0
+      - uses: durandtibo/verify-uv-build-action@v0.1.2
         with:
           package-name: mypackage
           python-version: ${{ matrix.python-version }}
@@ -112,7 +112,7 @@ jobs:
 ### Monorepo example
 
 ```yaml
-- uses: durandtibo/verify-uv-build-action@v0.1.0
+- uses: durandtibo/verify-uv-build-action@v0.1.2
   with:
     package-name: subpackage
     project-path: packages/subpackage
@@ -122,7 +122,7 @@ jobs:
 
 ```yaml
 - id: verify
-  uses: durandtibo/verify-uv-build-action@v0.1.0
+  uses: durandtibo/verify-uv-build-action@v0.1.2
   with:
     package-name: mypackage
 - run: echo "Built ${{ steps.verify.outputs.version }} at ${{ steps.verify.outputs.wheel-path }}"

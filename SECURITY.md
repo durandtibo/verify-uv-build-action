@@ -7,7 +7,7 @@ security updates:
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 0.0.x   | :white_check_mark: |
+| 0.1.x   | :white_check_mark: |
 
 As this is a GitHub Action, we recommend always using the latest stable version
 or pinning to a specific commit SHA for maximum security and reproducibility.
@@ -19,7 +19,7 @@ For maximum security in your workflows:
 ### Option 1: Pin to a Specific Release (Recommended for Stability)
 
 ```yaml
-- uses: durandtibo/verify-uv-build-action@v0.1.0
+- uses: durandtibo/verify-uv-build-action@v0.1.2
 ```
 
 ### Option 2: Pin to a Commit SHA (Maximum Security)
