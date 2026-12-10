@@ -85,6 +85,10 @@ Releases are immutable exact version tags. There are no floating tags such as `v
 For a stronger guarantee, pin the commit SHA of the release:
 `durandtibo/verify-uv-build-action@<sha> # v0.1.0`.
 
+A workflow attaches a source archive and its Sigstore bundle (`.sigstore.json`) to each new
+release. Check a downloaded archive with
+`gh attestation verify <archive> --repo durandtibo/verify-uv-build-action`.
+
 ### Matrix example
 
 ```yaml
