@@ -290,7 +290,7 @@ Explain what changed and why, not how.
 Releases are managed by maintainers:
 
 1. Version is updated in relevant files
-2. Git tag is created (e.g., `v0.1.0`)
+2. Git tag is created (e.g., `v0.1.2`)
 3. GitHub release is created with changelog
 4. Action Marketplace is updated automatically
 
